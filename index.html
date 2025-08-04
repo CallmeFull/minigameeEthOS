@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MiniGame EthOS</title>
+  <style>
+    body {
+      margin: 0;
+      overflow: hidden;
+      background: linear-gradient(to bottom, #222, #444);
+    }
+    canvas {
+      display: block;
+      margin: auto;
+      background: #222;
+    }
+  </style>
+</head>
+<body>
+<canvas id="gameCanvas" width="400" height="600"></canvas>
+
+<script>
+const canvas = document.getElementById("gameCanvas");
+const ctx = canvas.getContext("2d");
+
+let player = { x: 180, y: 500, width: 40, height: 40, color: "cyan" };
+let items = [];
+let score = 0;
+
+// load gambar collectible sesuai file di repo
+const itemImg = new Image();
+itemImg.src = "pAFgpio-_400x400.jpg";
+
+document.addEventListener("keydown", (e) => {
+  if (e.key === "ArrowLeft" && player.x > 0) player.x -= 40;
+  if (e.key === "ArrowRight" && player.x < canvas.width - player.width) player.x += 40;
+});
+
+function spawnItem() {
+  const x = Math.floor(Math.random() * (canvas.width - 40));
+  items.push({ x: x, y: -40, width: 40, height: 40 });
+}
+
+function update() {
+  for (let i = 0; i < items.length; i++) {
+    items[i].y += 4;
+    if (
+      items[i].x < player.x + player.width &&
+      items[i].x + items[i].width > player.x &&
+      items[i].y < player.y + player.height &&
+      items[i].y + items[i].height > player.y
+    ) {
+      items.splice(i, 1);
+      score++;
+    }
+  }
+  items = items.filter((item) => item.y < canvas.height);
+}
+
+function draw() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  // player
+  ctx.fillStyle = player.color;
+  ctx.fillRect(player.x, player.y, player.width, player.height);
+
+  // items
+  items.forEach((item) => ctx.drawImage(itemImg, item.x, item.y, item.width, item.height));
+
+  // score
+  ctx.fillStyle = "white";
+  ctx.font = "20px Arial";
+  ctx.fillText("Score: " + score, 10, 30);
+}
+
+setInterval(spawnItem, 1500);
+function gameLoop() {
+  update();
+  draw();
+  requestAnimationFrame(gameLoop);
+}
+gameLoop();
+</script>
+</body>
+</html>
